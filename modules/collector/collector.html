@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>采集与审核</title>
+  <link rel="stylesheet" href="collector.css">
+  <link rel="stylesheet" href="gate0.css">
+</head>
+<body>
+  <header class="topbar" hidden>
+    <div><strong>采集与审核</strong><small>拼多多可用 · 最多3条候选 · 审核收口后自动取最低有效价</small></div>
+    <button id="refresh" class="quiet">刷新</button>
+  </header>
+  <div id="message" class="message" hidden></div>
+
+  <div class="workspace-shell">
+    <aside class="workspace-sidebar" aria-label="平台与监控商品" hidden>
+      <button id="platform-tree-toggle" class="tree-heading" type="button" aria-expanded="true">
+        <span>平台采集</span><span class="tree-chevron">⌄</span>
+      </button>
+      <nav id="platform-tree" class="platform-tree" aria-label="采集平台"></nav>
+
+      <section id="pdd-sidebar" class="monitor-sidebar-section">
+        <button id="monitor-new" class="new-monitor" type="button">＋ 新增监控商品</button>
+        <div class="sidebar-label"><span>监控商品</span><i id="monitor-count">0</i></div>
+        <div id="monitor-task-list" class="monitor-list"><div class="empty compact">尚未创建监控商品</div></div>
+        <div class="batch-actions">
+          <button id="run-selected" type="button">运行所选</button>
+          <button id="run-all" class="primary" type="button">运行全部</button>
+        </div>
+        <p class="batch-hint">批量运行严格串行，复用同一浏览器。</p>
+      </section>
+
+      <details class="ai-reserve">
+        <summary>AI 助手（预留）</summary>
+        <p>已保留独立扩展位置，当前未启用任何 AI 操作。</p>
+      </details>
+    </aside>
+
+    <main class="workspace-main">
+      <section id="platform-placeholder" class="platform-placeholder" hidden>
+        <span class="placeholder-icon">◇</span>
+        <h2 id="platform-placeholder-title">平台规划中</h2>
+        <p id="platform-placeholder-description">这里只预留接口位置，不会启动真实采集。</p>
+      </section>
+
+      <section id="pdd-workspace">
+        <header class="collector-control-bar">
+          <div><h1>采集与审核</h1><p>系统串行采集候选；由你核对并通过后进入价格池。</p></div>
+          <label>当前商品<select id="compact-task-select" aria-label="选择监控商品"></select></label>
+          <button id="compact-monitor-new" type="button">新增监控商品</button>
+          <button id="compact-run-all" class="quiet" type="button">批量采集</button>
+        </header>
+        <div class="page-context">
+          <div><span>当前网页</span><strong id="page-title">尚未读取</strong><small id="page-url"></small></div>
+          <p id="running-state">当前没有任务执行</p>
+        </div>
+
+        <details class="queue-overview" open>
+          <summary><span>当前待处理</span><i id="queue-count">0</i></summary>
+          <button id="open-all-reviews" class="primary" type="button">查看全部待审核</button>
+          <div class="run-recovery-actions" aria-label="运行校准">
+            <span id="run-recovery-status">状态正常</span>
+            <button id="terminate-current-run" class="danger" type="button" hidden>终止本轮</button>
+            <button id="repair-run-occupancy" type="button" hidden>修复异常占用</button>
+            <button id="retry-failed-batch" type="button" hidden>重新采集失败项</button>
+          </div>
+          <div id="run-queue-list"><div class="empty compact">尚无运行队列</div></div>
+          <div class="daily-plan-reserve">每日计划：仅预留，当前未启用，不会后台自动采集。</div>
+        </details>
+
+        <section id="workspace-empty" class="empty-workspace">
+          <h2>选择一个监控商品</h2>
+            <p>从上方选择商品，查看采集状态和待审任务。</p>
+        </section>
+
+        <section id="monitor-form-panel" class="content-panel" hidden>
+          <div class="section-heading">
+            <div><span id="monitor-form-platform" class="eyebrow">拼多多</span><h2 id="monitor-form-title">新增监控商品</h2></div>
+            <button id="monitor-cancel" class="quiet" type="button">取消</button>
+          </div>
+          <form id="monitor-task-form" class="monitor-form">
+            <input type="hidden" id="monitor-task-id">
+            <p id="monitor-platform-safety" class="safety">监控对象是商品，不是固定链接。搜索词默认只做“品牌/工作室＋最短商品名”的简单拼接。</p>
+            <div class="row">
+              <label>品牌/厂家/工作室名*<input id="monitor-brand" required placeholder="例如：怪人模型"></label>
+              <label>最短商品名*<input id="monitor-product-keyword" required placeholder="例如：555"></label>
+            </div>
+            <label>最终搜索关键词*<input id="monitor-search-keyword" required placeholder="可直接修改；系统不会扩写"></label>
+            <label>标准商品名称<input id="monitor-standard-name" placeholder="用于记录和展示"></label>
+            <div class="row">
+              <label>目标 SKU<input id="monitor-target-sku" placeholder="多 SKU 时填写，例如：基础形态"></label>
+              <label>商品等级<select id="monitor-watch-level"><option value="A">A级</option><option value="B">B级</option><option value="C" selected>C级</option></select></label>
+              <label>目标成色<select id="monitor-condition"><option value="NEW_UNOPENED" selected>全新／未拆（默认）</option><option value="OPENED_OR_USED">拆封／二手／瑕疵</option></select></label>
+            </div>
+            <div class="row">
+              <label>候选范围<input value="每次最多3条" disabled><input id="monitor-top-k" type="hidden" value="3"></label>
+              <label class="check compact"><input id="monitor-enabled" type="checkbox" checked>启用该监控商品</label>
+              <label class="check compact"><input id="monitor-schedule-enabled" type="checkbox">启用定时监控</label>
+              <label>监控周期（天）<input id="monitor-interval-days" type="number" min="1" max="10" value="1"><small>1天严格等于24小时</small></label>
+            </div>
+            <label>参考图片（可选）<input id="monitor-reference-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+            <p class="muted-note">默认关闭。保存不会启动采集；手动采集不改变定时周期。</p>
+            <div class="actions"><button type="submit" class="primary">保存监控商品</button></div>
+          </form>
+        </section>
+
+        <section id="task-workspace" hidden>
+          <header class="product-header">
+            <div><span id="selected-platform-label" class="eyebrow">拼多多监控商品</span><h2 id="selected-product-name">未选择</h2><p id="selected-product-meta"></p></div>
+            <div class="product-actions"><button id="selected-run" class="primary" type="button">立即监控</button><details class="task-maintenance"><summary>⋯</summary><div><button id="selected-edit" type="button">编辑</button><button id="selected-toggle" type="button">暂停</button></div></details></div>
+          </header>
+          <form id="monitor-schedule-form" class="interval-schedule-bar">
+            <label class="check compact"><input id="selected-schedule-enabled" type="checkbox">定时监控</label>
+            <label><span>每</span><input id="selected-interval-days" type="number" min="1" max="10" value="1"><span>天（24小时／天）</span></label>
+            <strong id="selected-schedule-status">关闭；不会后台启动</strong>
+            <button class="quiet" type="submit">保存周期</button>
+            <button id="selected-schedule-makeup" class="danger" type="button" hidden>已到期，点击补采</button>
+          </form>
+
+          <nav class="workspace-tabs" aria-label="商品监控内容">
+            <button class="active" data-workspace-tab="collection" type="button">采集与比价</button>
+            <button data-workspace-tab="review" type="button">人工审核</button>
+            <button data-workspace-tab="history" type="button" hidden>正式价格历史</button>
+          </nav>
+
+          <section id="workspace-tab-collection" class="workspace-pane active">
+            <div class="summary-strip">
+              <div><span>任务状态</span><strong id="summary-status">—</strong></div>
+              <div><span>最近检查</span><strong id="summary-last-run">—</strong></div>
+              <div><span>本轮最低有效价</span><strong id="summary-lowest">—</strong></div>
+            </div>
+            <div class="section-heading compact-heading">
+              <div><h3>价格升序候选</h3><p id="collection-status">尚无运行结果</p></div>
+              <button id="selected-evidence" class="quiet" type="button" hidden>刷新运行证据</button>
+            </div>
+            <div id="candidate-comparison" class="candidate-comparison"><div class="empty">尚无候选比价结果</div></div>
+          </section>
+
+          <section id="workspace-tab-review" class="workspace-pane">
+            <div id="review-list-view">
+              <div class="safety">只审核系统无法确认的候选。点击“通过”或“不通过”会立即保存；全部处理后，系统只对详情价可验证的通过候选取最低价入库。</div>
+              <div class="review-filters">
+                <label>商品<select id="review-product-filter"><option value="">全部商品</option></select></label>
+
+
+              </div>
+              <div id="unified-review-list"><div class="empty">统一审核队列为空</div></div>
+              <details class="legacy-review-evidence">
+                <summary>所选商品旧版审核证据</summary>
+                <div id="human-review-list"><div class="empty">尚无人工审核记录</div></div>
+              </details>
+            </div>
+            <article id="review-detail-view" class="review-detail" hidden>
+              <header><h2 id="review-detail-product">人工审核</h2><button id="review-detail-back">返回审核列表</button></header>
+              <p id="review-detail-progress"></p><div id="review-candidate-cards"></div>
+              <section id="review-price-pool"></section>
+            </article>
+          </section>
+
+          <section id="workspace-tab-history" class="workspace-pane">
+            <div class="section-heading compact-heading">
+              <div><h3>正式价格历史</h3><p>只读展示商品记录中的正式记录。</p></div>
+              <button id="open-formal-history" class="quiet" type="button" hidden>在商品记录中定位</button>
+            </div>
+            <div id="formal-price-history"><div class="empty">正在读取正式价格历史…</div></div>
+          </section>
+        </section>
+
+        <details class="advanced-tools" hidden>
+          <summary>高级：单次 Gate 0 调试工具</summary>
+          <form id="gate0-form">
+            <p class="safety">固定链接不是监控对象。这里每次都从当前平台关键词搜索重新发现候选。</p>
+            <label>搜索关键词*<input id="gate0-keyword" required></label>
+            <label>标准商品名称*<input id="gate0-product-name" required></label>
+            <div class="row"><label>品牌/厂家<input id="gate0-brand"></label><label>型号/版本<input id="gate0-model"></label></div>
+            <label>目标 SKU<input id="gate0-target-sku"></label>
+            <label>参考图片<input id="gate0-reference-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+            <button type="submit" class="primary wide">开始可见搜索探针</button>
+          </form>
+          <article class="debug-panel">
+            <p id="gate0-status">尚未开始。本页不会自动写入正式价格。</p>
+            <div class="probe-actions">
+              <button id="gate0-inspect-search">检查搜索页</button><button id="gate0-sort">尝试价格升序</button>
+              <button id="gate0-scroll">向下加载一屏</button><button id="gate0-return-search">返回搜索结果</button>
+              <button id="gate0-select-sku">尝试选择 SKU</button><button id="gate0-inspect-detail">检查当前详情</button>
+            </div>
+            <label class="check compact"><input id="gate0-reference-confirmed" type="checkbox">我已对照参考图确认当前候选是同款</label>
+            <div id="gate0-candidates"><div class="empty">尚未发现候选</div></div>
+            <pre id="gate0-result">等待实测</pre>
+          </article>
+        </details>
+
+        <details class="legacy-tools" hidden>
+          <summary>旧固定链接采集器（保留，非当前流程）</summary>
+          <nav class="legacy-tabs">
+            <button class="active" data-legacy-tab="configure">配置</button>
+            <button data-legacy-tab="tasks">任务 <i id="task-count">0</i></button>
+            <button data-legacy-tab="pending">待确认 <i id="pending-count">0</i></button>
+            <button data-legacy-tab="history">记录</button>
+          </nav>
+          <section id="legacy-tab-configure" class="legacy-tab active">
+            <form id="task-form">
+              <input type="hidden" id="task-id">
+              <label>商品名称*<input id="product-name" required></label>
+              <div class="row"><label>品牌/工作室<input id="brand"></label><label>目标 SKU*<input id="target-sku" required></label></div>
+              <label>固定商品链接*<input id="task-url" type="url" required></label>
+              <label>排除词<input id="exclusions" value="定金,补款,尾款,配件,补件,空盒,瑕疵"></label>
+              <div class="row"><label>检查间隔（小时）<input id="interval-hours" type="number" min="1" value="72"></label><label class="check"><input id="auto-run" type="checkbox">到期自动可视化检查</label></div>
+              <label class="check compact"><input id="single-sku" type="checkbox">该商品页面只有一个 SKU</label>
+              <details><summary>可选安全价格范围</summary><div class="row"><label>最低价<input id="min-price" type="number" min="0" step="0.01"></label><label>最高价<input id="max-price" type="number" min="0" step="0.01"></label></div></details>
+              <div class="picker-grid">
+                <button type="button" data-pick="productName"><span>商品名称*</span><small id="picked-productName">未点选</small></button>
+                <button type="button" data-pick="sku"><span>目标 SKU*</span><small id="picked-sku">未点选</small></button>
+                <button type="button" data-pick="price"><span>价格区域*</span><small id="picked-price">未点选</small></button>
+                <button type="button" data-pick="image"><span>商品图片</span><small id="picked-image">未点选</small></button>
+              </div>
+              <div class="actions"><button type="button" id="new-task" class="quiet">清空</button><button type="submit" class="primary">保存旧任务</button></div>
+            </form>
+          </section>
+          <section id="legacy-tab-tasks" class="legacy-tab"><div class="section-actions"><button id="run-due" class="primary">检查全部到期任务</button></div><div id="tasks"></div></section>
+          <section id="legacy-tab-pending" class="legacy-tab"><div class="safety">任何不确定结果都停在这里。未经确认，不写入价格历史。</div><div id="pending"></div></section>
+          <section id="legacy-tab-history" class="legacy-tab"><div id="history"></div></section>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <footer>拼多多当前可用；淘宝、抖音、小红书仅完成隔离夹具契约、真实页面待验证。软件打开时慢速串行，关闭后不会后台启动。</footer>
+  <script src="workspace-model.js"></script>
+  <script src="review-panel-model.js"></script>
+  <script src="collector.js"></script>
+</body>
+</html>

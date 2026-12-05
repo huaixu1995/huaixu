@@ -1,0 +1,1 @@
+button.wide{width:100%}.probe-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}.probe-actions button:last-child{grid-column:1/-1}pre{max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-word;padding:9px;border:1px solid var(--line);border-radius:7px;background:#11110f;color:#d8d3c8;font-size:10px;line-height:1.45}

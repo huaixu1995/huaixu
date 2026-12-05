@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+data/
+backups/
+.venv/
+desktop/node_modules/
+desktop/dist/
+desktop/*smoke-results.json
+desktop/*-smoke.png
+browser-profile/
+attachments/*
+!attachments/.gitkeep
+.env
+.env.*
+!.env.example
+*.log
+*.tmp
+
+# 根仓库默认忽略图片；此图标是应用运行所需的受控资源。
+!assets/dog-avatar.png

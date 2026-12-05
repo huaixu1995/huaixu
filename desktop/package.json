@@ -1,0 +1,15 @@
+{
+  "name": "daogou-daily-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "倒狗的日常：收藏品市场观察桌面工作台",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check main.js && node --check preload.js && node --check toolbar.js && node --check view-layout.js && node --check ../modules/collector/store.js && node --check ../modules/collector/evaluator.js && node --check ../modules/collector/page-scripts.js && node --check ../modules/collector/controller.js && node --check ../modules/collector/gate0-store.js && node --check ../modules/collector/gate0-task-store.js && node --check ../modules/collector/gate0-run-queue.js && node --check ../modules/collector/observation-event.js && node --check ../modules/collector/sku-version-semantics.js && node --check ../modules/collector/gate0-page-scripts.js && node --check ../modules/collector/gate0-controller.js && node --check ../modules/collector/adapters/base.js && node --check ../modules/collector/adapters/registry.js && node --check ../modules/collector/adapters/pinduoduo.js && node --check ../modules/collector/adapters/fixture-contract.js && node --check ../modules/collector/adapters/taobao.js && node --check ../modules/collector/adapters/douyin.js && node --check ../modules/collector/adapters/xiaohongshu.js && node --check ../modules/collector/workspace-model.js && node --check ../modules/collector/review-panel-model.js && node --check ../modules/collector/collector.js",
+    "test:collector": "node --test ../modules/collector/*.test.js ./*.test.js"
+  },
+  "devDependencies": {
+    "electron": "latest"
+  }
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>倒狗的日常</title>
+  <link rel="stylesheet" href="toolbar.css">
+</head>
+<body>
+  <div class="toolbar-brand-zone"><div class="logo"><b>倒狗</b>的日常</div><div class="workspace-label">监控工作台</div></div>
+  <div id="market-tools" class="market-tools" hidden>
+    <div class="nav-controls"><button id="back" title="后退">←</button><button id="forward" title="前进">→</button><button id="reload" title="刷新">↻</button></div>
+    <div class="zoom-controls"><button id="zoom-out" title="缩小电商页面">－</button><button id="zoom-reset" class="zoom-level" title="恢复100%">100%</button><button id="zoom-in" title="放大电商页面">＋</button></div>
+    <button id="hide-prompts" class="quiet" title="隐藏网页App提示">隐藏提示</button>
+    <div class="address"><span id="market-status">市场浏览</span><input id="market-url" aria-label="市场网址"></div>
+    <div id="selection-add-controls" class="selection-add-controls" hidden aria-label="把当前拼多多商品加入选品">
+      <span id="quick-add-status" aria-live="polite">加入选品</span>
+      <button data-selection-status="RESEARCH" title="把当前页面加入待研究">待研究</button>
+      <button data-selection-status="KEEP" title="把当前页面加入保留">保留</button>
+      <button data-selection-status="FOCUS" title="把当前页面加入重点">重点</button>
+    </div>
+    <button id="return-review" class="review-return" hidden>返回原审核判断</button>
+    <button id="close-market" class="quiet">返回工作台</button>
+  </div>
+  <script src="toolbar.js"></script>
+</body>
+</html>
